@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Redeem Voucher</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .form-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            padding: 40px;
+            width: 100%;
+            max-width: 450px;
+            animation: slideUp 0.8s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .form-title {
+            text-align: center;
+            color: #333;
+            font-size: 2.2em;
+            font-weight: 700;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .form-subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1em;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 0.95em;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 15px 20px;
+            border: 2px solid #e1e5e9;
+            border-radius: 12px;
+            font-size: 1.1em;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-align: center;
+            text-transform: lowercase;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+            -webkit-appearance: none;
+            appearance: none;
+            -webkit-border-radius: 12px;
+        }
+
+        .logo-container {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.logo {
+    max-width: 150px;   /* keeps it responsive */
+    height: auto;
+}
+
+
+        .form-input:focus {
+            outline: none;
+            border-color: #667eea;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .form-input.error {
+            border-color: #e74c3c;
+            background: #fdf2f2;
+        }
+
+        .form-input.success {
+            border-color: #27ae60;
+            background: #f2fdf5;
+        }
+
+        .form-input.validating {
+            border-color: #f39c12;
+            background: #fef9e7;
+        }
+
+        .error-message {
+            color: #e74c3c;
+            font-size: 0.85em;
+            margin-top: 5px;
+            display: none;
+            font-weight: 500;
+        }
+        .table-number-display {
+  display: none; /* hidden until validation */
+  margin: 20px 0;
+  padding: 25px;
+  border-radius: 16px;
+  text-align: center;
+  background: linear-gradient(135deg, #C48B3B, #C48B3B);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+  animation: fadeIn 0.5s ease-out;
+}
+
+.table-header {
+  font-size: 1.2em;
+  font-weight: 700;
+  margin-bottom: 15px;
+  color: #333;
+}
+
+.table-number-value {
+  font-size: 3em;
+  font-weight: 900;
+  color: #2c3e50;
+  margin: 10px 0;
+  background: white;
+  display: inline-block;
+  padding: 10px 25px;
+  border-radius: 12px;
+  border: 3px solid #2c3e50;
+  letter-spacing: 2px;
+}
+
+.table-instruction {
+  font-size: 0.95em;
+  margin-top: 12px;
+  color: #333;
+  font-weight: 500;
+  opacity: 0.9;
+}
+
+        .success-message {
+            color: #27ae60;
+            font-size: 0.85em;
+            margin-top: 5px;
+            display: none;
+            font-weight: 500;
+        }
+
+        .validating-message {
+            color: #f39c12;
+            font-size: 0.85em;
+            margin-top: 5px;
+            display: none;
+            font-weight: 500;
+        }
+
+        .student-info {
+            background: linear-gradient(135deg, #27ae60, #2ecc71);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin: 20px 0;
+            display: none;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .student-info.redeemed {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .student-name {
+            font-size: 1.3em;
+            font-weight: 700;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .student-details {
+            font-size: 0.9em;
+            line-height: 1.5;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            align-items: flex-start;
+        }
+
+        .detail-label {
+            font-weight: 600;
+            opacity: 0.9;
+            min-width: 120px;
+            flex-shrink: 0;
+        }
+
+        .detail-value {
+            text-align: right;
+            opacity: 0.95;
+            word-break: break-word;
+            flex: 1;
+            margin-left: 10px;
+        }
+
+        .dietary-requirements {
+            background: rgba(255, 255, 255, 0.15);
+            padding: 10px;
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+
+        .redeemed-info {
+            background: rgba(255, 255, 255, 0.15);
+            padding: 10px;
+            border-radius: 8px;
+            margin-top: 10px;
+            text-align: center;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1em;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .submit-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .loading-spinner {
+            display: none;
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .status-message {
+            text-align: center;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            font-weight: 600;
+            display: none;
+        }
+
+        .status-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .status-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .student-counter {
+            font-size: 0.8em;
+            color: #666;
+            text-align: right;
+            margin-top: 5px;
+        }
+
+        /* Mobile responsiveness */
+        @media (max-width: 480px) {
+            .form-container {
+                padding: 30px 20px;
+                margin: 10px;
+            }
+
+            .form-title {
+                font-size: 1.8em;
+            }
+
+            .form-input {
+                padding: 12px 15px;
+                font-size: 1em;
+            }
+
+            .submit-btn {
+                padding: 14px;
+                font-size: 1em;
+            }
+
+            .detail-row {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .detail-label {
+                min-width: auto;
+                margin-bottom: 2px;
+            }
+
+            .detail-value {
+                text-align: left;
+                margin-left: 0;
+            }
+        }
+
+        /* iOS specific styles */
+        @supports (-webkit-appearance: none) {
+            .form-input {
+                -webkit-appearance: none;
+                appearance: none;
+                border-radius: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="form-container">
+
+         <!-- Logo -->
+    <div class="logo-container">
+        <img src="https://i.postimg.cc/Pr5qYfVd/SG-Logo.png" alt="Logo" class="logo">
+    </div>
+
+        <h1 class="form-title">Redeem Voucher</h1>
+        <p class="form-subtitle">Enter your Username below (u followed by 8 digits)</p>
+        
+        <form id="voucherForm">
+            <div class="form-group">
+                <label for="studentNumber" class="form-label">Username</label>
+                <input 
+                    type="text" 
+                    id="studentNumber" 
+                    name="studentNumber" 
+                    class="form-input" 
+                    placeholder="u12345678"
+                    maxlength="9"
+                    pattern="u[0-9]{8}"
+                    autocomplete="off"
+                    autocorrect="off"
+                    autocapitalize="off"
+                    spellcheck="false"
+                    data-lpignore="true"
+                    required
+                >
+                <div class="student-counter">
+                    <span id="charCount">0</span>/9
+                </div>
+                <div id="studentError" class="error-message"></div>
+                <div id="studentSuccess" class="success-message"></div>
+                <div id="studentValidating" class="validating-message"></div>
+            </div>
+
+           <!-- Table Number Display -->
+<div id="tableNumberDisplay" class="table-number-display">
+  <div class="table-header">Please go to table number: </div>
+  <div id="tableNumberValue" class="table-number-value">-</div>
+  <div class="table-instruction"><strong>Present this screen to the facilitator and do not click submit unless the facilitator tells you to do so</strong></div>
+</div>
+
+            <!-- Student Information Display -->
+            <div id="studentInfo" class="student-info">
+                <div id="studentName" class="student-name"></div>
+                <div id="studentDetails" class="student-details"></div>
+            </div>
+            
+            <button type="submit" id="submitBtn" class="submit-btn">
+                <span class="loading-spinner" id="loadingSpinner"></span>
+                <span id="btnText">Redeem Voucher</span>
+            </button>
+        </form>
+        
+        <div id="statusMessage" class="status-message"></div>
+    </div>
+
+    <script>
+        // Configuration - Replace with your actual endpoints
+        const CONFIG = {
+            // For SharePoint REST API validation
+            SHAREPOINT_VALIDATION_URL: 'https://prod-80.westeurope.logic.azure.com:443/workflows/f0fc8db423854c9580d5d11ac3e7bf66/triggers/manual/paths/invoke?api-version=2016-06-01&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=dwKiT4WIon5_JhkbsJ9rznp2gmLTWR0KfD1TyyT3kh0',
+            // For Power Automate submission flow
+            POWER_AUTOMATE_FLOW_URL: 'https://prod-136.westeurope.logic.azure.com:443/workflows/ce96a6408cca498db4c607c5d282748a/triggers/manual/paths/invoke?api-version=2016-06-01&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=nMVz7kQGcfvOKprVRcZrJdNipbjfr5kP70Mu9TMaoSE'
+        };
+
+        // Form state management
+        let formSubmitted = false;
+        let validationInProgress = false;
+        let currentStudentData = null;
+
+        // DOM elements
+        const form = document.getElementById('voucherForm');
+        const studentNumberInput = document.getElementById('studentNumber');
+        const submitBtn = document.getElementById('submitBtn');
+        const btnText = document.getElementById('btnText');
+        const loadingSpinner = document.getElementById('loadingSpinner');
+        const charCount = document.getElementById('charCount');
+        const studentError = document.getElementById('studentError');
+        const studentSuccess = document.getElementById('studentSuccess');
+        const studentValidating = document.getElementById('studentValidating');
+        const statusMessage = document.getElementById('statusMessage');
+        const studentInfo = document.getElementById('studentInfo');
+        const studentName = document.getElementById('studentName');
+        const studentDetails = document.getElementById('studentDetails');
+
+        document.getElementById("tableNumberDisplay").style.display = "none";
+
+        // Input formatting and validation with iOS-specific handling
+        studentNumberInput.addEventListener('input', function(e) {
+            // Handle iOS paste/input issues
+            setTimeout(() => {
+                let value = e.target.value.toLowerCase().trim();
+                
+                // Ensure it starts with 'u' and only contains valid characters
+                if (value.length > 0 && !value.startsWith('u')) {
+                    value = 'u' + value.replace(/[^0-9]/g, '');
+                }
+                
+                // Remove any invalid characters (keep only 'u' at start and digits)
+                if (value.startsWith('u')) {
+                    const digits = value.substring(1).replace(/\D/g, '');
+                    value = 'u' + digits;
+                }
+                
+                // Ensure we don't exceed 9 characters (u + 8 digits)
+                if (value.length > 9) {
+                    value = value.substring(0, 9);
+                }
+                
+                e.target.value = value;
+                
+                // Update character count
+                charCount.textContent = value.length;
+                
+                // Reset validation states
+                resetValidationState();
+                
+                // Validate format and trigger SharePoint validation
+                if (value.length === 9 && /^u[0-9]{8}$/.test(value)) {
+                    validateStudentNumberWithSharePoint(value);
+                } else if (value.length > 0) {
+                    if (value.length < 9) {
+                        showError('Student number must be u followed by 8 digits (e.g., u12345678)');
+                    } else if (!/^u[0-9]{8}$/.test(value)) {
+                        showError('Invalid format. Must be u followed by 8 digits');
+                    }
+                }
+            }, 10); // Small delay to handle iOS input quirks
+        });
+
+        // Additional event for iOS compatibility
+        studentNumberInput.addEventListener('paste', function(e) {
+            e.preventDefault();
+            let paste = (e.clipboardData || window.clipboardData).getData('text');
+            let value = paste.toLowerCase().trim();
+            
+            // Format the pasted value
+            if (!value.startsWith('u')) {
+                value = 'u' + value.replace(/\D/g, '');
+            } else {
+                const digits = value.substring(1).replace(/\D/g, '');
+                value = 'u' + digits;
+            }
+            
+            value = value.substring(0, 9);
+            this.value = value;
+            this.dispatchEvent(new Event('input'));
+        });
+
+        // iOS focus handling
+        studentNumberInput.addEventListener('focus', function(e) {
+            // Scroll into view on iOS
+            setTimeout(() => {
+                e.target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }, 300);
+        });
+
+        // Check if voucher was already submitted (basic client-side check)
+        studentNumberInput.addEventListener('blur', function() {
+            const studentNumber = this.value.trim();
+            if (/^u[0-9]{8}$/.test(studentNumber) && sessionStorage.getItem('voucherSubmitted_' + studentNumber)) {
+                showError('This voucher has already been redeemed on this device');
+                formSubmitted = true;
+            }
+        });
+
+        // Prevent form submission if already submitted
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            if (formSubmitted) {
+                showStatus('This voucher has already been redeemed.', 'error');
+                return;
+            }
+            
+            if (validationInProgress) {
+                showStatus('Please wait for validation to complete.', 'error');
+                return;
+            }
+            
+            const studentNumber = studentNumberInput.value.trim();
+            
+            if (!/^u[0-9]{8}$/.test(studentNumber)) {
+                showError('Please enter a valid student number (u followed by 8 digits)');
+                return;
+            }
+            
+            // Check if student number is validated
+            if (!studentNumberInput.classList.contains('success')) {
+                showError('Please wait for student number validation to complete');
+                return;
+            }
+            
+            submitToPowerAutomate(studentNumber);
+        });
+
+        function resetValidationState() {
+            studentNumberInput.classList.remove('error', 'success', 'validating');
+            studentError.style.display = 'none';
+            studentSuccess.style.display = 'none';
+            studentValidating.style.display = 'none';
+            statusMessage.style.display = 'none';
+            studentInfo.style.display = 'none';
+            studentInfo.classList.remove('redeemed');
+            currentStudentData = null;
+        }
+
+        function showValidating(message) {
+            studentNumberInput.classList.add('validating');
+            studentNumberInput.classList.remove('error', 'success');
+            studentValidating.textContent = message;
+            studentValidating.style.display = 'block';
+            studentError.style.display = 'none';
+            studentSuccess.style.display = 'none';
+        }
+
+        function showError(message) {
+            studentNumberInput.classList.add('error');
+            studentNumberInput.classList.remove('success', 'validating');
+            studentError.textContent = message;
+            studentError.style.display = 'block';
+            studentSuccess.style.display = 'none';
+            studentValidating.style.display = 'none';
+            studentInfo.style.display = 'none';
+        }
+
+        function showSuccess(message, studentData = null) {
+            studentNumberInput.classList.add('success');
+            studentNumberInput.classList.remove('error', 'validating');
+            studentSuccess.textContent = message;
+            studentSuccess.style.display = 'block';
+            studentError.style.display = 'none';
+            studentValidating.style.display = 'none';
+            
+            // Display student information if provided
+            if (studentData) {
+                currentStudentData = studentData;
+                displayStudentInfo(studentData);
+            }
+        }
+
+        function displayStudentInfo(studentData) {
+            if (studentData.fullName || studentData.name) {
+                const name = studentData.fullName || studentData.name;
+                
+                if (studentData.isRedeemed) {
+                    // Already redeemed - show error state
+                    studentInfo.classList.add('redeemed');
+                    studentName.textContent = `${name} has already collected food`;
+                    
+                    let detailsHTML = '';
+                    
+                    // Add dietary requirements and food allergies if available
+                    if (studentData.dietaryRequirements || studentData.foodAllergies) {
+                        detailsHTML += `
+                            <div class="dietary-requirements">
+                        `;
+                        
+                        if (studentData.dietaryRequirements) {
+                            detailsHTML += `
+                                <div class="detail-row">
+                                    <span class="detail-label">Dietary Requirements:</span>
+                                    <span class="detail-value">${studentData.dietaryRequirements}</span>
+                                </div>
+                            `;
+                        }
+                        
+                        if (studentData.foodAllergies) {
+                            detailsHTML += `
+                                <div class="detail-row">
+                                    <span class="detail-label">Food Allergies:</span>
+                                    <span class="detail-value">${studentData.foodAllergies}</span>
+                                </div>
+                            `;
+                        }
+                        
+                        detailsHTML += `
+                            </div>
+                        `;
+                    }
+                    
+                    // Add collection date if available
+                    if (studentData.redemptionDate || studentData.collectionDate) {
+                        const collectionDate = new Date(studentData.redemptionDate || studentData.collectionDate).toLocaleDateString('en-GB', {
+                            day: '2-digit',
+                            month: '2-digit',
+                            year: 'numeric',
+                            hour: '2-digit',
+                            minute: '2-digit'
+                        });
+                        
+                        detailsHTML += `
+                            <div class="redeemed-info">
+                                <strong>Food collected on: ${collectionDate}</strong>
+                            </div>
+                        `;
+                    }
+                    
+                    studentDetails.innerHTML = detailsHTML;
+                    
+                } else {
+                    // Valid and not redeemed
+                    studentInfo.classList.remove('redeemed');
+                    studentName.textContent = `Welcome, ${name}!`;
+                    
+                    let detailsHTML = '';
+                    
+                    // Add student number
+                    if (studentData.studentNumber) {
+                        detailsHTML += `
+                            <div class="detail-row">
+                                <span class="detail-label">Student Number:</span>
+                                <span class="detail-value">${studentData.studentNumber}</span>
+                            </div>
+                        `;
+                    }
+                    
+                    // Add email if available
+                    if (studentData.email) {
+                        detailsHTML += `
+                            <div class="detail-row">
+                                <span class="detail-label">Email:</span>
+                                <span class="detail-value">${studentData.email}</span>
+                            </div>
+                        `;
+                    }
+                    
+                    // Add course if available
+                    if (studentData.course) {
+                        detailsHTML += `
+                            <div class="detail-row">
+                                <span class="detail-label">Course:</span>
+                                <span class="detail-value">${studentData.course}</span>
+                            </div>
+                        `;
+                    }
+
+                    // Add table number if available
+                    if (studentData.tableNumber) {
+                    document.getElementById("tableNumberValue").textContent = studentData.tableNumber;
+                    document.getElementById("tableNumberDisplay").style.display = "block";
+                    } else {
+                     document.getElementById("tableNumberDisplay").style.display = "none";
+                    }
+                    
+                    // Add dietary requirements and food allergies if available
+                    if (studentData.dietaryRequirements || studentData.foodAllergies) {
+                        detailsHTML += `
+                            <div class="dietary-requirements">
+                        `;
+                        
+                        if (studentData.dietaryRequirements) {
+                            detailsHTML += `
+                                <div class="detail-row">
+                                    <span class="detail-label">Dietary Requirements:</span>
+                                    <span class="detail-value">${studentData.dietaryRequirements}</span>
+                                </div>
+                            `;
+                        }
+                        
+                        if (studentData.foodAllergies) {
+                            detailsHTML += `
+                                <div class="detail-row">
+                                    <span class="detail-label">Food Allergies:</span>
+                                    <span class="detail-value">${studentData.foodAllergies}</span>
+                                </div>
+                            `;
+                        }
+                        
+                        detailsHTML += `
+                            </div>
+                        `;
+                    }
+                    
+                    studentDetails.innerHTML = detailsHTML;
+                }
+                
+                studentInfo.style.display = 'block';
+            }
+        }
+
+        function showStatus(message, type) {
+            statusMessage.textContent = message;
+            statusMessage.className = `status-message status-${type}`;
+            statusMessage.style.display = 'block';
+        }
+
+        function setLoading(loading) {
+            if (loading) {
+                submitBtn.disabled = true;
+                loadingSpinner.style.display = 'inline-block';
+                btnText.textContent = 'Processing...';
+            } else {
+                submitBtn.disabled = false;
+                loadingSpinner.style.display = 'none';
+                btnText.textContent = 'Redeem Voucher';
+            }
+        }
+
+        async function validateStudentNumberWithSharePoint(studentNumber) {
+            validationInProgress = true;
+            showValidating('Validating student number...');
+            
+            try {
+                console.log('Sending validation request for student number:', studentNumber);
+                
+                // iOS Safari requires different fetch handling
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 30000); // 30 second timeout
+                
+                // Send validation request to Power Automate flow
+                const response = await fetch(CONFIG.SHAREPOINT_VALIDATION_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'Cache-Control': 'no-cache'
+                    },
+                    body: JSON.stringify({
+                        validationRequest: {
+                            studentNumber: studentNumber,
+                            requestId: 'val_req_' + Date.now(),
+                            timestamp: new Date().toISOString(),
+                            source: 'voucher_form',
+                            requestType: 'real_time_validation'
+                        },
+                        clientInfo: {
+                            sessionId: 'sess_' + Math.random().toString(36).substr(2, 9),
+                            userAgent: navigator.userAgent,
+                            deviceType: /Mobile|Android|iPhone|iPad/.test(navigator.userAgent) ? 'Mobile' : 'Desktop',
+                            referrer: document.referrer || window.location.href,
+                            platform: navigator.platform,
+                            isSafari: /Safari/.test(navigator.userAgent) && !/Chrome/.test(navigator.userAgent)
+                        }
+                    }),
+                    signal: controller.signal
+                });
+
+                clearTimeout(timeoutId);
+                console.log('Validation response status:', response.status);
+
+                if (!response.ok) {
+                    throw new Error(`Validation request failed: ${response.status} ${response.statusText}`);
+                }
+
+                const data = await response.json();
+                console.log('Validation response data:', data);
+                
+                // Handle the validation response with improved parsing
+                let validation = data.validationResponse || data;
+                
+                if (validation.isValid === true && validation.isRedeemed !== true) {
+                    // Successful validation - student exists and hasn't redeemed
+                    let successMessage = 'Student number validated successfully!';
+                    
+                    // Extract student data from response
+                    let studentData = extractStudentData(validation);
+                    
+                    showSuccess(successMessage, studentData);
+                    console.log('Validation successful, student data:', studentData);
+                    
+                } else if (validation.isRedeemed === true) {
+                    // Student has already redeemed
+                    let studentData = extractStudentData(validation);
+                    studentData.isRedeemed = true;
+                    
+                    // Extract collection/redemption date if available
+                    if (validation.redemptionDate || validation.redeemedDate || validation.collectionDate) {
+                        studentData.redemptionDate = validation.redemptionDate || validation.redeemedDate || validation.collectionDate;
+                    }
+                    
+                    showError(`This student has already collected their food`);
+                    displayStudentInfo(studentData);
+                    console.log('Food already collected by:', studentData.fullName || studentData.name);
+                    
+                } else if (validation.isValid === false || validation.exists === false) {
+                    // Student number not found in SharePoint
+                    showError('Invalid student number. Please check and try again.');
+                    console.log('Student number not found in SharePoint:', studentNumber);
+                    
+                } else {
+                    // Other validation failures
+                    let errorMessage = validation.message || validation.error || 'Invalid student number. Please check and try again.';
+                    showError(errorMessage);
+                    console.log('Validation failed:', errorMessage);
+                }
+                
+            } catch (error) {
+                console.error('Validation error:', error);
+                if (error.name === 'AbortError') {
+                    showError('Request timed out. Please check your connection and try again.');
+                } else {
+                    showError('Unable to validate student number. Please check your connection and try again.');
+                }
+            } finally {
+                validationInProgress = false;
+            }
+        }
+
+        function extractStudentData(validation) {
+    let studentData = {};
+
+    if (validation.studentData) {
+        studentData = { ...validation.studentData };
+    } else if (validation.student) {
+        studentData = { ...validation.student };
+    } else {
+        studentData = {
+            fullName: validation.fullName || validation.name,
+            name: validation.name || validation.fullName,
+            studentNumber: validation.studentNumber || validation.studentId,
+            email: validation.email,
+            course: validation.course,
+            dietaryRequirements: validation.dietaryRequirements || validation.dietary_requirements,
+            foodAllergies: validation.foodAllergies || validation.food_allergies,
+            tableNumber: validation.tableNumber   // 👈 ADD THIS LINE
+        };
+    }
+
+    // Map missing fields
+    if (!studentData.dietaryRequirements && studentData.dietary_requirements) {
+        studentData.dietaryRequirements = studentData.dietary_requirements;
+    }
+    if (!studentData.foodAllergies && studentData.food_allergies) {
+        studentData.foodAllergies = studentData.food_allergies;
+    }
+
+    return studentData;
+}
+
+
+        async function submitToPowerAutomate(studentNumber) {
+            if (formSubmitted) return;
+            
+            setLoading(true);
+            console.log('Submitting voucher redemption for student number:', studentNumber);
+            
+            try {
+                const submissionData = {
+                    studentNumber: studentNumber,
+                    timestamp: new Date().toISOString(),
+                    userAgent: navigator.userAgent,
+                    deviceType: /Mobile|Android|iPhone|iPad/.test(navigator.userAgent) ? 'Mobile' : 'Desktop'
+                };
+
+                // Include student data if available
+                if (currentStudentData) {
+                    submissionData.studentData = currentStudentData;
+                }
+
+                const response = await fetch(CONFIG.POWER_AUTOMATE_FLOW_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(submissionData)
+                });
+
+                console.log('Submission response status:', response.status);
+
+                if (response.ok) {
+                    formSubmitted = true;
+                    let successMsg = '🎉 Voucher redeemed successfully! Thank you.';
+                    if (currentStudentData && (currentStudentData.fullName || currentStudentData.name)) {
+                        const name = currentStudentData.fullName || currentStudentData.name;
+                        successMsg = `🎉 Voucher redeemed successfully, ${name}! Thank you.`;
+                    }
+                    showStatus(successMsg, 'success');
+                    
+                    // Disable form
+                    studentNumberInput.disabled = true;
+                    submitBtn.style.display = 'none';
+                    
+                    // Store submission state (in real app, this would be server-side)
+                    sessionStorage.setItem('voucherSubmitted_' + studentNumber, 'true');
+                    console.log('Voucher redemption successful');
+                    
+                } else {
+                    const errorData = await response.text();
+                    console.error('Submission failed:', response.status, errorData);
+                    throw new Error(`Submission failed: ${response.status}`);
+                }
+                
+            } catch (error) {
+                console.error('Submission error:', error);
+                showStatus('Failed to redeem voucher. Please try again.', 'error');
+            } finally {
+                setLoading(false);
+            }
+        }
+    </script>
+</body>
+</html>
